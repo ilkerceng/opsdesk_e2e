@@ -59,11 +59,15 @@ class Verifier:
         lines = self._file_lines(evidence.ref)
         if lines is None:
             return f"file not found in repository: {evidence.ref}"
-        # LAB TASK (Day 3, session 3): a real file is not enough. Also require that
-        #   * evidence.line exists in the file, and
-        #   * evidence.snippet appears within +/-_WINDOW lines of it (compare with _norm()).
-        # Otherwise a model can "verify" a finding with an invented line or snippet.
-        # Check: python -m pytest -m lab_d3_s3
+        # A real file is not enough: an invented line or snippet must not "verify" a finding.
+        if evidence.line is None or not 1 <= evidence.line <= len(lines):
+            return f"line not found in {evidence.ref}: {evidence.line}"
+        snippet = _norm(redact(evidence.snippet or "")[0])  # redacted like the file lines
+        if not snippet:
+            return f"no snippet given for {evidence.ref}:{evidence.line}"
+        window = lines[max(evidence.line - 1 - _WINDOW, 0):evidence.line + _WINDOW]
+        if snippet not in _norm("\n".join(window)):
+            return f"snippet not found near {evidence.ref}:{evidence.line}"
         return None
 
     def check(self, evidence: Evidence) -> str | None:

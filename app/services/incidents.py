@@ -12,18 +12,18 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Incident, IncidentLog
-from app.schemas import Status
+from app.schemas import Severity, Status
 
 
 def list_incidents(
     session: Session,
-    severity: str | None = None,
+    severity: Severity | None = None,
     status: Status | None = None,
 ) -> Sequence[Incident]:
     """Return incidents ordered by id, optionally filtered by severity and/or status."""
     stmt = select(Incident).order_by(Incident.id)
     if severity:
-        stmt.where(Incident.severity == severity)
+        stmt = stmt.where(Incident.severity == severity)
     if status:
         stmt = stmt.where(Incident.status == status)
     return session.scalars(stmt).all()

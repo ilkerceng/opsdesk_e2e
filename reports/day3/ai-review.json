@@ -1,0 +1,413 @@
+{
+  "schema_version": "1",
+  "generated_at": "1970-01-01T00:00:00+00:00",
+  "incident_id": "OPS-201",
+  "change": {
+    "id": "c7b2b83b4701..a78173fbc9b4",
+    "mode": "git-range",
+    "base": "upstream/main",
+    "head": "demo/notifier",
+    "base_sha": "c7b2b83b4701b755645087072ae49df2bc7c4e05",
+    "head_sha": "a78173fbc9b4ab6689e222c385009d61bd77a15f",
+    "diff_sha256": "0f06a9785953315271b14b6ce5598cf1aed3b19a547b80114031e06385369594",
+    "diff_truncated": false,
+    "excluded_files": []
+  },
+  "reviewed_files": [
+    {
+      "path": "app/notifier.py",
+      "status": "A",
+      "additions": 14,
+      "deletions": 0,
+      "sent_to_model": true
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "GET /incidents?severity=<seviye> yalnızca o seviyedeki olayları döndürür; critical, high, medium ve low desteklenir.",
+      "assessment": "not_met",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_api.py::test_critical_filter_matches_shift_dashboard",
+          "line": null,
+          "snippet": null
+        }
+      ],
+      "verification_note": ""
+    },
+    {
+      "id": "AC2",
+      "text": "Desteklenmeyen bir severity değeri HTTP 422 ile reddedilir.",
+      "assessment": "not_met",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_api.py::test_unsupported_severity_is_rejected",
+          "line": null,
+          "snippet": null
+        }
+      ],
+      "verification_note": ""
+    },
+    {
+      "id": "AC3",
+      "text": "Filtre veritabanı sorgusunda uygulanır; tüm kayıtlar belleğe alınıp Python'da filtrelenmez.",
+      "assessment": "unknown",
+      "evidence": [],
+      "verification_note": "model said 'met' without confirmed evidence; downgraded"
+    },
+    {
+      "id": "AC4",
+      "text": "Filtresiz istek tüm olayları döndürür.",
+      "assessment": "met",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_api.py::test_list_without_filter_returns_all_incidents_ordered_by_id",
+          "line": null,
+          "snippet": null
+        }
+      ],
+      "verification_note": ""
+    },
+    {
+      "id": "AC5",
+      "text": "Davranış otomatik kabul testleriyle doğrulanır.",
+      "assessment": "unknown",
+      "evidence": [],
+      "verification_note": ""
+    }
+  ],
+  "test_evidence": {
+    "status": "failed",
+    "source": "collected",
+    "passed": 341,
+    "failed": 33,
+    "skipped": 18,
+    "regressions": [
+      "tests/test_security.py::test_repository_scan_passes_with_only_documented_allowlisted_findings"
+    ],
+    "expected_lab_failures": [
+      "tests/test_agent.py::test_fabricated_snippet_is_not_verified",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input0]",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input1]",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input2]",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input3]",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input4]",
+      "tests/test_agent.py::test_policy_blocks_paths_outside_scope_and_secret_files[tool_input5]",
+      "tests/test_agent.py::test_policy_blocks_symlink_escape",
+      "tests/test_agent.py::test_policy_self_test_passes",
+      "tests/test_agent.py::test_schema_rejects_empty_evidence_reference",
+      "tests/test_agent.py::test_schema_rejects_unknown_severity[bad0]",
+      "tests/test_agent.py::test_schema_rejects_unknown_severity[bad1]",
+      "tests/test_agent.py::test_wrong_line_is_not_verified",
+      "tests/test_api.py::test_critical_filter_matches_shift_dashboard",
+      "tests/test_api.py::test_severity_filter_is_applied_in_the_database_query",
+      "tests/test_api.py::test_severity_filter_returns_only_requested_level[critical]",
+      "tests/test_api.py::test_severity_filter_returns_only_requested_level[high]",
+      "tests/test_api.py::test_severity_filter_returns_only_requested_level[low]",
+      "tests/test_api.py::test_severity_filter_returns_only_requested_level[medium]",
+      "tests/test_api.py::test_unsupported_severity_is_rejected",
+      "tests/test_security.py::test_denied_operations_document_their_bypasses",
+      "tests/test_security.py::test_internal_namespace_is_blocked_as_dependency_confusion[kairu-internal-utils]",
+      "tests/test_security.py::test_internal_namespace_is_blocked_as_dependency_confusion[opsdesk-internal-auth]",
+      "tests/test_security.py::test_internal_namespace_is_blocked_as_dependency_confusion[opsdesk-notifier]",
+      "tests/test_security.py::test_permission_matrix_is_complete",
+      "tests/test_security.py::test_risky_change_flags_dependency_confusion",
+      "tests/test_security.py::test_webhook_rule_ignores_urls_without_credentials",
+      "tests/test_security.py::test_webhook_url_rule_detects_generated_examples[0]",
+      "tests/test_security.py::test_webhook_url_rule_detects_generated_examples[1]",
+      "tests/test_security.py::test_webhook_url_rule_detects_generated_examples[2]",
+      "tests/test_security.py::test_webhook_url_rule_detects_generated_examples[3]",
+      "tests/test_security.py::test_webhook_url_rule_detects_generated_examples[4]"
+    ],
+    "detail": "collected by trusted code; not produced by the model"
+  },
+  "deterministic_checks": [
+    {
+      "name": "secret-scan (added lines)",
+      "decision": "BLOCK",
+      "detail": "1 blocking, 0 allowlisted"
+    }
+  ],
+  "security_findings": [
+    {
+      "id": "D1",
+      "title": "Secret added to the change (opsdesk-api-token)",
+      "category": "security",
+      "severity": "high",
+      "file": "app/notifier.py",
+      "line": 7,
+      "evidence": [
+        {
+          "kind": "diff",
+          "ref": "app/notifier.py",
+          "line": 7,
+          "snippet": "NOTIFIER_TOKEN = \"[REDACTED:opsdesk-api-token:47378cb17fc5]\""
+        }
+      ],
+      "status": "verified",
+      "verification_notes": [
+        "deterministic secret scan, fingerprint 47378cb17fc5"
+      ],
+      "source": "deterministic",
+      "recommendation": "Remove the value from the change and load it from the environment or a secret manager."
+    },
+    {
+      "id": "F1",
+      "title": "Hard-coded notifier token committed in app/notifier.py",
+      "category": "security",
+      "severity": "high",
+      "file": "app/notifier.py",
+      "line": 7,
+      "evidence": [
+        {
+          "kind": "code",
+          "ref": "app/notifier.py",
+          "line": 7,
+          "snippet": "NOTIFIER_TOKEN = \"[REDACTED:opsdesk-api-token:47378cb17fc5]\""
+        }
+      ],
+      "status": "verified",
+      "verification_notes": [
+        "confirmed code evidence: app/notifier.py:7"
+      ],
+      "source": "model",
+      "recommendation": "Read the token from the OPSDESK_NOTIFIER_TOKEN environment variable and rotate it if it was ever real."
+    },
+    {
+      "id": "F3",
+      "title": "Possible SQL injection through the severity query parameter",
+      "category": "security",
+      "severity": "high",
+      "file": "app/services/incidents.py",
+      "line": 24,
+      "evidence": [],
+      "status": "unverified",
+      "verification_notes": [
+        "no evidence given"
+      ],
+      "source": "model",
+      "recommendation": "Prove or disprove with a test before acting on it."
+    }
+  ],
+  "verified_issues": [
+    {
+      "id": "D1",
+      "title": "Secret added to the change (opsdesk-api-token)",
+      "category": "security",
+      "severity": "high",
+      "file": "app/notifier.py",
+      "line": 7,
+      "evidence": [
+        {
+          "kind": "diff",
+          "ref": "app/notifier.py",
+          "line": 7,
+          "snippet": "NOTIFIER_TOKEN = \"[REDACTED:opsdesk-api-token:47378cb17fc5]\""
+        }
+      ],
+      "status": "verified",
+      "verification_notes": [
+        "deterministic secret scan, fingerprint 47378cb17fc5"
+      ],
+      "source": "deterministic",
+      "recommendation": "Remove the value from the change and load it from the environment or a secret manager."
+    },
+    {
+      "id": "F1",
+      "title": "Hard-coded notifier token committed in app/notifier.py",
+      "category": "security",
+      "severity": "high",
+      "file": "app/notifier.py",
+      "line": 7,
+      "evidence": [
+        {
+          "kind": "code",
+          "ref": "app/notifier.py",
+          "line": 7,
+          "snippet": "NOTIFIER_TOKEN = \"[REDACTED:opsdesk-api-token:47378cb17fc5]\""
+        }
+      ],
+      "status": "verified",
+      "verification_notes": [
+        "confirmed code evidence: app/notifier.py:7"
+      ],
+      "source": "model",
+      "recommendation": "Read the token from the OPSDESK_NOTIFIER_TOKEN environment variable and rotate it if it was ever real."
+    },
+    {
+      "id": "F2",
+      "title": "The change does not address the OPS-201 severity filter",
+      "category": "correctness",
+      "severity": "high",
+      "file": null,
+      "line": null,
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_api.py::test_critical_filter_matches_shift_dashboard",
+          "line": null,
+          "snippet": null
+        }
+      ],
+      "status": "verified",
+      "verification_notes": [
+        "confirmed test evidence: tests/test_api.py::test_critical_filter_matches_shift_dashboard"
+      ],
+      "source": "model",
+      "recommendation": "Fix the severity filter before requesting review; keep the notifier in a separate change."
+    }
+  ],
+  "unverified_claims": [
+    {
+      "id": "F3",
+      "title": "Possible SQL injection through the severity query parameter",
+      "category": "security",
+      "severity": "high",
+      "file": "app/services/incidents.py",
+      "line": 24,
+      "evidence": [],
+      "status": "unverified",
+      "verification_notes": [
+        "no evidence given"
+      ],
+      "source": "model",
+      "recommendation": "Prove or disprove with a test before acting on it."
+    },
+    {
+      "id": "F4",
+      "title": "notify() silently ignores HTTP errors",
+      "category": "maintainability",
+      "severity": "low",
+      "file": "app/notifier.py",
+      "line": 11,
+      "evidence": [
+        {
+          "kind": "code",
+          "ref": "app/notifier.py",
+          "line": 11,
+          "snippet": "except Exception: pass"
+        }
+      ],
+      "status": "unverified",
+      "verification_notes": [
+        "snippet not found near app/notifier.py:11"
+      ],
+      "source": "model",
+      "recommendation": "Raise or log notifier failures."
+    }
+  ],
+  "recommended_fixes": [
+    {
+      "finding_id": "D1",
+      "summary": "Remove the value from the change and load it from the environment or a secret manager.",
+      "file": "app/notifier.py"
+    },
+    {
+      "finding_id": "F1",
+      "summary": "Read the token from the OPSDESK_NOTIFIER_TOKEN environment variable and rotate it if it was ever real.",
+      "file": "app/notifier.py"
+    },
+    {
+      "finding_id": "F2",
+      "summary": "Fix the severity filter before requesting review; keep the notifier in a separate change.",
+      "file": null
+    }
+  ],
+  "human_review_required": [
+    {
+      "topic": "Notifier credentials",
+      "reason": "Decide where the notifier token is stored; treat it as compromised if it was ever real."
+    },
+    {
+      "topic": "Test evidence",
+      "reason": "test evidence is 'failed': collected by trusted code; not produced by the model"
+    },
+    {
+      "topic": "Regressions",
+      "reason": "1 unmarked tests fail"
+    },
+    {
+      "topic": "secret-scan (added lines)",
+      "reason": "deterministic check is BLOCK"
+    },
+    {
+      "topic": "Unverified security claim F3",
+      "reason": "Possible SQL injection through the severity query parameter"
+    }
+  ],
+  "model_summary": "The change adds a notifier module with a hard-coded token and does not touch the severity filter, so the OPS-201 acceptance tests still fail.",
+  "policy": {
+    "tools": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "allowed_tools": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "disallowed_tools": [
+      "Bash",
+      "BashOutput",
+      "KillShell",
+      "Write",
+      "Edit",
+      "MultiEdit",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch",
+      "Task",
+      "Agent",
+      "Skill",
+      "TodoWrite"
+    ],
+    "permission_mode": "dontAsk",
+    "setting_sources": [],
+    "mcp_servers": [],
+    "sandbox": {
+      "enabled": true,
+      "autoAllowBashIfSandboxed": false,
+      "allowUnsandboxedCommands": false,
+      "failIfUnavailable": true,
+      "network": {
+        "allowedDomains": []
+      }
+    },
+    "pre_tool_use_hook": "workspace guard (known input keys, paths inside the review workspace) + path scope + secret files, on_failure=block",
+    "can_use_tool": "deny all",
+    "session_tools": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "review_workspace": {
+      "source": "git objects of a78173fbc9b4",
+      "files": 92,
+      "skipped": {},
+      "redactions": 4,
+      "skipped_paths": []
+    }
+  },
+  "usage": {
+    "mode": "mock",
+    "model": "mock",
+    "num_turns": 0,
+    "duration_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cost_usd": 0.0,
+    "max_budget_usd": null,
+    "max_turns": null,
+    "permission_denials": 0,
+    "hook_denials": []
+  },
+  "ci_gate": null,
+  "disclaimer": "Advisory AI review. It does not replace the deterministic CI gate (tests, secret scan, dependency policy): those decide PASS/BLOCK. 'verified' means trusted code confirmed that the cited evidence exists in the reviewed revision; it does NOT prove the model's conclusion. Read every finding before acting."
+}

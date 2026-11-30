@@ -149,11 +149,16 @@ def _check_option_line(line: _Line) -> list[DependencyFinding]:
 def _check_internal_namespace(line: _Line, name: str) -> list[DependencyFinding]:
     """DEP006: internal package names must never resolve from a public index.
 
-    LAB TASK (Day 3, session 2): return a BLOCK finding with rule id "DEP006" when
-    ``name`` starts with one of ``INTERNAL_NAMESPACES``. The explanation must
-    describe dependency confusion. Check: python -m pytest -m lab_d3_s2
+    ``name`` is expected in canonical form (lower case, ``-`` separators).
     """
-    return []
+    if not name.startswith(INTERNAL_NAMESPACES):
+        return []
+    return [DependencyFinding(
+        "DEP006", BLOCK, line.number, name, f"'{name}' uses a reserved internal namespace.",
+        "Dependency confusion risk: anyone can publish a package with an internal name on a public index, "
+        "and pip may then install that outsider's code instead of the internal package, especially when "
+        "it carries a higher version number.",
+    )]
 
 
 def _check_requirement(line: _Line) -> tuple[str | None, list[DependencyFinding]]:

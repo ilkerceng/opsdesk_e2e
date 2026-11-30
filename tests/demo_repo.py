@@ -58,7 +58,8 @@ def build_demo_repo(base: Path) -> dict:
     _run(["git", "switch", "-q", "-c", "demo/notifier"], root)
     _run(["git", "apply", str(RISKY_PATCH)], root)
     (root / ".env").write_text("NOT_FOR_THE_MODEL=1\n")  # changed but excluded from what the model sees
-    _run(["git", "add", "-f", "-A"], root)
+    _run(["git", "add", "-A"], root)
+    _run(["git", "add", "-f", ".env"], root)  # force only this one: other ignored local files must stay out
     _run([*GIT, "commit", "-q", "-m", "OPS-201 WIP: add notifier"], root)
     _run(["git", "switch", "-q", "main"], root)
     _run(["git", "worktree", "add", "-q", ".worktrees/review", "demo/notifier"], root)

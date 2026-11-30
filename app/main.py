@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app import __version__
 from app.database import create_db_engine, create_session_factory, init_db, resolve_db_path
-from app.schemas import INCIDENT_ID_PATTERN, HealthOut, IncidentLogOut, IncidentOut, Status
+from app.schemas import INCIDENT_ID_PATTERN, HealthOut, IncidentLogOut, IncidentOut, Severity, Status
 from app.seed import seed_if_empty
 from app.services import incidents as incident_service
 
@@ -43,7 +43,7 @@ def health(session: SessionDep) -> HealthOut:
 def list_incidents(
     session: SessionDep,
     severity: Annotated[
-        str | None,
+        Severity | None,
         Query(description="Filter by severity: critical, high, medium or low."),
     ] = None,
     status: Annotated[Status | None, Query(description="Filter by status.")] = None,

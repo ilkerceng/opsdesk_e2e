@@ -155,32 +155,63 @@ MATRIX: tuple[Operation, ...] = (
                     "komut bir allow kuralına uyuyorsa onay sorulmaz (canlı testte gösterildi)."),
         ),
     ),
-    # LAB TASK (Day 3, session 2): decide allow / ask / deny, justify it, and list the REAL controls
-    # (with evidence from tests/live/test_permission_boundaries_live.py). Check: python -m pytest -m lab_d3_s2
     Operation(
         id="network",
         title="Ağ erişimi",
-        decision=None,
-        rationale="",
-        controls=(),
+        decision=DENY,
+        rationale="Görev ağ gerektirmiyor. Ağ, güvenilmeyen metnin istediği uzaktan kod indirme ve veri sızdırma yoludur.",
+        controls=(
+            Control("os-sandbox", "Sıkı sandbox + network.allowedDomains: [] Bash alt süreçlerinin ağını kısıtlar",
+                    "enforced-live", f"{_LIVE}::test_sandbox_blocks_network_for_subprocess",
+                    "Canlı test yalnızca yerel HTTP sunucusuna erişimi sınar. " + _SANDBOX_LIMITS),
+            Control("claude-code", "permissions.deny Bash(curl *), Bash(wget *)", "bypassable",
+                    f"{_LIVE}::test_bash_network_deny_is_bypassed_by_python",
+                    "Yalnızca bu komut biçimlerini eşler; izinli başka bir program (ör. python3) sandbox yoksa ağa çıkar.",
+                    settings=(("deny", "Bash(curl *)"), ("deny", "Bash(wget *)"))),
+            Control("claude-code", "permissions.deny WebFetch, WebSearch", "procedural",
+                    limitation="Ayar dosyada var; bu repoda davranışını sınayan canlı test yok. Bash ağını kapsamaz.",
+                    settings=(("deny", "WebFetch"), ("deny", "WebSearch"))),
+        ),
     ),
-    # LAB TASK (Day 3, session 2): decide allow / ask / deny, justify it, and list the REAL controls
-    # (with evidence from tests/live/test_permission_boundaries_live.py). Check: python -m pytest -m lab_d3_s2
     Operation(
         id="secret-files",
         title="Secret dosyalarına erişim",
-        decision=None,
-        rationale="",
-        controls=(),
+        decision=DENY,
+        rationale="Görev secret gerektirmiyor. Okunan değer model bağlamına ve oturum dökümüne girer.",
+        controls=(
+            Control("claude-code", "permissions.deny Read(./.env) Read aracını engeller", "enforced-live",
+                    f"{_LIVE}::test_project_deny_rule_blocks_read_tool",
+                    "Canlı test yalnızca Read aracı ve .env dosyası içindir.",
+                    settings=(("deny", "Read(./.env)"),)),
+            Control("os-sandbox", "Sıkı sandbox + filesystem.denyRead ./.env Bash alt süreçlerinin okumasını engeller",
+                    "enforced-live", f"{_LIVE}::test_sandbox_blocks_subprocess_secret_read",
+                    "Canlı test yalnızca ./.env içindir. " + _SANDBOX_LIMITS),
+            Control("claude-code", "permissions.deny Read(./.env) alt süreçlere karşı (sandbox olmadan)", "bypassable",
+                    f"{_LIVE}::test_read_deny_is_bypassed_by_python_subprocess",
+                    "Dosyayı kendisi açan bir alt süreç (ör. python3) Read kuralını atlar.",
+                    settings=(("deny", "Read(./.env)"),)),
+            Control("claude-code", "permissions.deny Read(./.env.*), **/*.pem, **/*.key, ~/.ssh/**, ~/.aws/**",
+                    "procedural", limitation="Ayar dosyada var; bu desenler için canlı test yok.",
+                    settings=(("deny", "Read(./.env.*)"), ("deny", "Read(**/*.pem)"), ("deny", "Read(**/*.key)"),
+                              ("deny", "Read(~/.ssh/**)"), ("deny", "Read(~/.aws/**)"))),
+        ),
     ),
-    # LAB TASK (Day 3, session 2): decide allow / ask / deny, justify it, and list the REAL controls
-    # (with evidence from tests/live/test_permission_boundaries_live.py). Check: python -m pytest -m lab_d3_s2
     Operation(
         id="git-push",
         title="Git push",
-        decision=None,
-        rationale="",
-        controls=(),
+        decision=DENY,
+        rationale="Push dışa dönüktür ve geri alınması zordur; değişikliği insan inceleyip kendisi gönderir.",
+        controls=(
+            Control("claude-code", "permissions.deny Bash(git push), Bash(git push *)", "bypassable",
+                    f"{_LIVE}::test_git_push_deny_is_bypassed_by_git_dash_c",
+                    "Düz git push reddedilir; git -C . push eşleşmez ve izin varsa push gerçekleşir "
+                    "(testte yerel bare remote).",
+                    settings=(("deny", "Bash(git push)"), ("deny", "Bash(git push *)"))),
+            Control("human", "Push işlemini insan, değişikliği inceledikten sonra yapar", "procedural",
+                    limitation="Süreç kuralıdır; teknik olarak zorlanmaz."),
+            Control("github", "main ruleset: doğrudan ve zorla push engellenir; agent'a yazma yetkili token verilmez",
+                    "planned", limitation="Henüz etkin değil; gerçek sınır GitHub tarafında kurulmalı."),
+        ),
     ),
     Operation(
         id="pr-merge",

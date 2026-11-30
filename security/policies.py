@@ -43,9 +43,13 @@ SECRET_RULES: tuple[SecretRule, ...] = (
         description="OpsDesk API token (training format: opsdesk_<live|test|fake>_sk_ + 32 hex)",
         pattern=re.compile(r"\bopsdesk_(?:live|test|fake)_sk_[0-9a-f]{32}\b"),
     ),
-    # LAB TASK (Day 3, session 4): add the "opsdesk-webhook-url" rule here.
-    # Format: https://hooks.opsdesk.invalid/services/T + 8 [0-9A-Z] + /B + 8 [0-9A-Z] + / + 24 [A-Za-z0-9]
-    # Check: python -m pytest -m lab_d3_s4
+    SecretRule(
+        id="opsdesk-webhook-url",
+        description="OpsDesk notifier webhook URL (training format: .../services/T.../B.../ + 24 characters)",
+        pattern=re.compile(
+            r"\bhttps://hooks\.opsdesk\.invalid/services/T[0-9A-Z]{8}/B[0-9A-Z]{8}/[A-Za-z0-9]{24}\b"
+        ),
+    ),
     SecretRule(
         id="github-token",
         description="GitHub personal access / OAuth / app token",

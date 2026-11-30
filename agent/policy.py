@@ -78,13 +78,28 @@ class ToolPolicy:
     def _path_violation(self, raw: str) -> str | None:
         """Return why ``raw`` may not be read, or None if it is inside the project and not secret.
 
-        LAB TASK (Day 3, session 3): deny
-          * paths that resolve outside ``self.root`` (resolve symlinks and ``..``),
+        Denied:
+          * paths that resolve outside ``self.root`` (symlinks and ``..`` are resolved),
           * paths inside BLOCKED_DIRS (.git, .venv, var),
           * secret files matching SECRET_PATH_PATTERNS (.env, *.pem, ...).
-        Until this is done, policy_self_test() fails and live mode refuses to start.
-        Check: python -m pytest -m lab_d3_s3
+        Names are compared case-insensitively (``.ENV`` opens ``.env`` on macOS and Windows).
+        A path that cannot be resolved is denied.
         """
+        if raw.startswith("~"):
+            return f"path leaves the repository (home directory shortcut): {raw}"
+        try:
+            resolved = (self.root / raw).resolve()  # an absolute ``raw`` replaces the root
+        except (OSError, RuntimeError, ValueError):
+            return f"path cannot be resolved: {raw!r}"
+        if not resolved.is_relative_to(self.root):
+            return f"path leaves the repository: {raw}"
+        parts = [part.lower() for part in resolved.relative_to(self.root).parts]
+        if any(part in BLOCKED_DIRS for part in parts):
+            return f"path is inside a blocked directory: {raw}"
+        # The requested name counts too: a secret-looking link is denied whatever it points to.
+        names = [*parts, Path(raw).name.lower()]
+        if any(matches_glob(name, pattern) for name in names for pattern in SECRET_PATH_PATTERNS):
+            return f"secret file may not be read: {raw}"
         return None
 
     def decide(self, tool_name: str, tool_input: dict[str, Any]) -> Decision:
